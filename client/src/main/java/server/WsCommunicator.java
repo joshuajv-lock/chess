@@ -1,11 +1,12 @@
 package server;
 
-import chess.ChessMove;
 import com.google.gson.Gson;
 import exception.ResponseException;
 import jakarta.websocket.*;
-import model.AuthData;
-import model.GameData;
+import websocket.commands.ConnectCommand;
+import websocket.commands.LeaveCommand;
+import websocket.commands.MakeMoveCommand;
+import websocket.commands.ResignCommand;
 import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
@@ -52,7 +53,7 @@ public class WsCommunicator extends Endpoint {
 
             });
         } catch (DeploymentException | IOException | URISyntaxException ex) {
-            throw new ResponseException(ResponseException.Code.ServerError, ex.getMessage());
+            throw new ResponseException(500, ex.getMessage());
         }
 
 
@@ -62,11 +63,39 @@ public class WsCommunicator extends Endpoint {
     public void onOpen(Session session, EndpointConfig endpointConfig) {
     }
 
-    public void sendConnectMessage(AuthData authData, GameData gameData){}
+    public void sendConnectMessage(ConnectCommand connectCommand) throws ResponseException{
+        String jsonCommand = new Gson().toJson(connectCommand);
+        try {
+            session.getBasicRemote().sendText(jsonCommand);
+        } catch (IOException e) {
+            throw new ResponseException(500,"could not send the connection command");
+        }
+    }
 
-    public void sendMakeMoveMessage(AuthData authData, GameData gameData, ChessMove chessMove){}
+    public void sendMakeMoveMessage(MakeMoveCommand makeMoveCommand)throws ResponseException{
+        String jsonCommand = new Gson().toJson(makeMoveCommand);
+        try {
+            session.getBasicRemote().sendText(jsonCommand);
+        } catch (IOException e) {
+            throw new ResponseException(500,"could not send the move");
+        }
+    }
 
-    public void sendLeaveMessage(AuthData authData, GameData gameData){}
+    public void sendLeaveMessage(LeaveCommand leaveCommand)throws ResponseException{
+        String jsonCommand = new Gson().toJson(leaveCommand);
+        try {
+            session.getBasicRemote().sendText(jsonCommand);
+        } catch (IOException e) {
+            throw new ResponseException(500,"could not send the leave command");
+        }
+    }
 
-    public void sendResignMessage(AuthData authData, GameData gameData){}
+    public void sendResignMessage(ResignCommand resignCommand)throws ResponseException{
+        String jsonCommand = new Gson().toJson(resignCommand);
+        try {
+            session.getBasicRemote().sendText(jsonCommand);
+        } catch (IOException e) {
+            throw new ResponseException(500,"could not send the resign command");
+        }
+    }
 }
