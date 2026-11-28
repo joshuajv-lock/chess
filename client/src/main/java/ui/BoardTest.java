@@ -9,6 +9,8 @@ public class BoardTest {
 
     public static void main(String[] args) {
 
+        ChessGame game = new ChessGame();
+
         PrintStream out =
                 new PrintStream(
                         System.out,
@@ -18,6 +20,6 @@ public class BoardTest {
 
         DrawTheBoard board = new DrawTheBoard();
 
-        board.drawTheBoard(out, ChessGame.TeamColor.BLACK);
+        board.drawTheBoard(out, ChessGame.TeamColor.BLACK,game);
     }
 }

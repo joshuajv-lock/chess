@@ -1,6 +1,8 @@
 package ui;
 
 import chess.ChessGame;
+import chess.ChessPiece;
+import chess.ChessPosition;
 
 import java.io.PrintStream;
 
@@ -9,18 +11,18 @@ import static ui.EscapeSequences.*;
 public class DrawTheBoard {
 
     //loops through the board:
-    public void drawTheBoard(PrintStream out, ChessGame.TeamColor perspective) {
+    public void drawTheBoard(PrintStream out, ChessGame.TeamColor perspective, ChessGame game) {
 
         drawCols(out, true, perspective);
 
         if (perspective == ChessGame.TeamColor.WHITE) {
             for (int row = 8; row >= 1; row--) {
-                drawRow(out,row,perspective);
+                drawRow(out,row,perspective,game);
             }
         }
         if (perspective == ChessGame.TeamColor.BLACK) {
             for (int row = 1; row <= 8; row++) {
-                drawRow(out,row,perspective);
+                drawRow(out,row,perspective,game);
             }
         }
 
@@ -43,28 +45,26 @@ public class DrawTheBoard {
 
     }
 
-    private static void drawRow(PrintStream out, int row, ChessGame.TeamColor perspective) {
+    private static void drawRow(PrintStream out, int row, ChessGame.TeamColor perspective, ChessGame game) {
 
         out.print(row + " ");
 
         if (perspective == ChessGame.TeamColor.WHITE) {
             for (int col = 1; col <= 8; col++) {
-                drawSquare(out, row, col);
+                drawSquare(out, row, col, game);
             }
         }
 
         if (perspective == ChessGame.TeamColor.BLACK) {
             for (int col = 8; col >= 1; col--) {
-                drawSquare(out, row, col);
+                drawSquare(out, row, col, game);
             }
         }
-
-
 
         out.println(" " + row);
     }
 
-    private static void drawSquare(PrintStream out, int row, int col){
+    private static void drawSquare(PrintStream out, int row, int col, ChessGame game){
 
         if ((row + col) % 2 == 0) {
             out.print(SET_BG_COLOR_BLACK);
@@ -75,68 +75,74 @@ public class DrawTheBoard {
 
 
         out.print("");
-        String piece = DrawTheBoard.getPiece(row,col);
-        out.print(piece);
+        ChessPiece piece = DrawTheBoard.getPiece(game,row,col);
+        if (piece == null){
+            out.print("    ");
+        }
+        else if (piece.getTeamColor()== ChessGame.TeamColor.WHITE) {
+            if (piece.getPieceType() == ChessPiece.PieceType.KING) {
+                out.print(WHITE_KING);
+            }
+            if (piece.getPieceType() == ChessPiece.PieceType.QUEEN) {
+                out.print(WHITE_QUEEN);
+            }
+
+            if (piece.getPieceType() == ChessPiece.PieceType.KNIGHT) {
+                out.print(WHITE_KNIGHT);
+            }
+
+            if (piece.getPieceType() == ChessPiece.PieceType.PAWN) {
+                out.print(WHITE_PAWN);
+            }
+
+            if (piece.getPieceType() == ChessPiece.PieceType.ROOK) {
+                out.print(WHITE_ROOK);
+            }
+
+            if (piece.getPieceType() == ChessPiece.PieceType.BISHOP) {
+                out.print(WHITE_BISHOP);
+            }
+        }
+            else if (piece.getTeamColor()== ChessGame.TeamColor.BLACK) {
+                if (piece.getPieceType() == ChessPiece.PieceType.KING) {
+                    out.print(BLACK_KING);
+                }
+                if (piece.getPieceType() == ChessPiece.PieceType.QUEEN) {
+                    out.print(BLACK_QUEEN);
+                }
+
+                if (piece.getPieceType() == ChessPiece.PieceType.KNIGHT) {
+                    out.print(BLACK_KNIGHT);
+                }
+
+                if (piece.getPieceType() == ChessPiece.PieceType.PAWN) {
+                    out.print(BLACK_PAWN);
+                }
+
+                if (piece.getPieceType() == ChessPiece.PieceType.ROOK) {
+                    out.print(BLACK_ROOK);
+                }
+
+                if (piece.getPieceType() == ChessPiece.PieceType.BISHOP) {
+                    out.print(BLACK_BISHOP);
+                }
+
+        }
 
 
         out.print(RESET_BG_COLOR);
+        }
 
-    };
 
-    private static String getPiece(int row, int col) {
+    private static ChessPiece getPiece(ChessGame game, int row, int col) {
 
-        String piece = "    ";
 
-        if (row == 7) {
-              //it's a pawn
-            piece = BLACK_PAWN;
-          }
+        ChessPosition chessPosition = new ChessPosition(row, col);
+        ChessPiece chessPiece = game.getBoard().getPiece(chessPosition);
 
-        if (row == 8) {
-              //its the other color pawn
-            if (col == 1 || col == 8) {
-                piece = BLACK_ROOK;
-            };
-            if (col == 2 || col == 7) {
-                piece = BLACK_KNIGHT;
-            };
-            if (col == 3 || col == 6) {
-                piece = BLACK_BISHOP;
-            }
-            if (col == 4) {
-                piece = BLACK_QUEEN;
-            }
-            if (col == 5) {
-                piece = BLACK_KING;
-            }
-          }
+        return chessPiece;
+    }
 
-        if (row == 2){
-              //one teams regular pieces
-            piece = WHITE_PAWN;
-          }
-
-        if (row == 1) {
-              //other teams regular pieces
-            if (col == 1 || col == 8) {
-                piece = WHITE_ROOK;
-            };
-            if (col == 2 || col == 7) {
-                piece = WHITE_KNIGHT;
-            };
-            if (col == 3 || col == 6) {
-                piece = WHITE_BISHOP;
-            }
-            if (col == 4) {
-                piece = WHITE_QUEEN;
-            }
-            if (col == 5) {
-                piece = WHITE_KING;
-            }
-          }
-
-        return piece;
-    };
 
 
 }
