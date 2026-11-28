@@ -16,7 +16,7 @@ public class MakeMoveCommand extends UserGameCommand{
 
     private ChessMove move;
 
-    public MakeMoveCommand(String authToken, int gameID, ChessGame chessGame) {
+    public MakeMoveCommand(String authToken, int gameID, ChessMove move) {
         super(CommandType.MAKE_MOVE, authToken, gameID);
         this.move = move;
     }

@@ -1,6 +1,7 @@
 package client;
 import chess.ChessGame;
 import chess.ChessMove;
+import chess.ChessPiece;
 import chess.ChessPosition;
 import client.requests.*;
 import client.results.*;
@@ -140,21 +141,29 @@ public class ChessClient implements ServerMessageObserver {
             };
             if (clientInput.equals("move")) {
                 System.out.println("Please provide your pieces starting position and desired position seperated by spaces \n" +
-                        "Ex: e2 e4");
+                        "Ex: e2 e4\n" +
+                        "If your pawn has reached the other teams last row please insert the piece you would like as well\n" +
+                        "Ex: e2 e1 QUEEN");
                 String moveInput = scanner.nextLine();
                 String[] params = moveInput.split(" ");
                 String givenStartingPosition = params[0];
                 String givenEndingPosition = params[1];
+                String[] sRowCol = givenStartingPosition.split("");
+                String[] eRowCol = givenEndingPosition.split("");
                 int sCol = givenStartingPosition.charAt(0) -'a' + 1;
-                int sRow = givenStartingPosition.charAt(1);
+                int sRow = Integer.parseInt(sRowCol[1]);
                 int eCol = givenEndingPosition.charAt(0) -'a' + 1;
-                int eRow = givenEndingPosition.charAt(1);
+                int eRow = Integer.parseInt(eRowCol[1]);
                 ChessPosition startingPosition = new ChessPosition(sRow,sCol);
                 ChessPosition endingPosition = new ChessPosition(eRow,eCol);
-                ChessMove move = new ChessMove(startingPosition,endingPosition);
-                MakeMoveCommand makeMoveCommand = new MakeMoveCommand();
+                ChessPiece.PieceType promotionPiece = null;
 
-
+                if (params.length == 3) {
+                    String desiredPiece = params[2].toLowerCase();
+                    promotionPiece = ChessPiece.PieceType.valueOf(desiredPiece);
+                }
+                ChessMove move = new ChessMove(startingPosition,endingPosition,promotionPiece);
+                MakeMoveCommand makeMoveCommand = new MakeMoveCommand(authToken,gameID,move);
             };
             if (clientInput.equals("resign")) {};
             if (clientInput.equals("leave")) {};
