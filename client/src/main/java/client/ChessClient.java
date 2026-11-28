@@ -1,22 +1,32 @@
 package client;
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.ChessPosition;
 import client.requests.*;
 import client.results.*;
 import exception.ResponseException;
+import model.AuthData;
 import model.GameData;
 import server.ServerFacade;
+import server.ServerMessageObserver;
+import server.WsCommunicator;
 import ui.DrawTheBoard;
+import websocket.commands.ConnectCommand;
+import websocket.commands.MakeMoveCommand;
+import websocket.messages.ServerMessage;
 
+import java.net.http.WebSocket;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Scanner;
 
-public class ChessClient {
+public class ChessClient implements ServerMessageObserver {
 
+    ServerFacade server = new ServerFacade("http://localhost:8080");
+    Scanner scanner = new Scanner(System.in);
     //read in with the scannerloop
     public void run(){
-        ServerFacade server = new ServerFacade("http://localhost:8080");
-        Scanner scanner = new Scanner(System.in);
+
         String authToken = null;
         ArrayList<ListGameSingleResult> givenList = new ArrayList<>();
         while (true) {
@@ -67,6 +77,7 @@ public class ChessClient {
                     JoinGameRequest request = new JoinGameRequest(authToken,color,gameId);
                     server.joinGame(request);
                     DrawTheBoard board = new DrawTheBoard();
+                    playGameHelper(authToken,gameId,color);
                     if (color.equals("BLACK")) {
                         board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK);}
                     else if (color.equals("WHITE")){
@@ -107,5 +118,54 @@ public class ChessClient {
                         "you must give information in the correct order and with the correct spacing");
             };
         }
+    }
+
+    //play game helper function/loop
+    public void playGameHelper(String authToken, int gameID, String color) throws ResponseException {
+
+        WsCommunicator wsCommunicator = new WsCommunicator("http://localhost:8080",this);
+        ConnectCommand connectCommand = new ConnectCommand(authToken, gameID);
+        wsCommunicator.sendConnectMessage(connectCommand);
+        boolean connectedToGame = true;
+        while (connectedToGame){
+            String clientInput = scanner.nextLine();
+
+            if (clientInput.equals("help")) {
+                System.out.println("help - provides a list of possible commands");
+                System.out.println("move - allows you to make a move");
+                System.out.println("resign - forfeits and ends the game");
+                System.out.println("leave - leaves the game");
+                System.out.println("redraw - draws the current board scenario for you");
+                System.out.println("highlight - shows available moves");
+            };
+            if (clientInput.equals("move")) {
+                System.out.println("Please provide your pieces starting position and desired position seperated by spaces \n" +
+                        "Ex: e2 e4");
+                String moveInput = scanner.nextLine();
+                String[] params = moveInput.split(" ");
+                String givenStartingPosition = params[0];
+                String givenEndingPosition = params[1];
+                int sCol = givenStartingPosition.charAt(0) -'a' + 1;
+                int sRow = givenStartingPosition.charAt(1);
+                int eCol = givenEndingPosition.charAt(0) -'a' + 1;
+                int eRow = givenEndingPosition.charAt(1);
+                ChessPosition startingPosition = new ChessPosition(sRow,sCol);
+                ChessPosition endingPosition = new ChessPosition(eRow,eCol);
+                ChessMove move = new ChessMove(startingPosition,endingPosition);
+                MakeMoveCommand makeMoveCommand = new MakeMoveCommand();
+
+
+            };
+            if (clientInput.equals("resign")) {};
+            if (clientInput.equals("leave")) {};
+            if (clientInput.equals("redraw")) {};
+            if (clientInput.equals("highlight")) {};
+        };
+    }
+
+
+    @Override
+    public void displayMessage(ServerMessage serverMessage) {
+
     }
 }
