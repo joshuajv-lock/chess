@@ -159,11 +159,12 @@ public class ChessClient implements ServerMessageObserver {
                 ChessPiece.PieceType promotionPiece = null;
 
                 if (params.length == 3) {
-                    String desiredPiece = params[2].toLowerCase();
+                    String desiredPiece = params[2].toUpperCase();
                     promotionPiece = ChessPiece.PieceType.valueOf(desiredPiece);
                 }
                 ChessMove move = new ChessMove(startingPosition,endingPosition,promotionPiece);
                 MakeMoveCommand makeMoveCommand = new MakeMoveCommand(authToken,gameID,move);
+                wsCommunicator.sendMakeMoveMessage(makeMoveCommand);
             };
             if (clientInput.equals("resign")) {};
             if (clientInput.equals("leave")) {};
