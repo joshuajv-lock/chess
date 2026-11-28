@@ -13,7 +13,9 @@ import server.ServerMessageObserver;
 import server.WsCommunicator;
 import ui.DrawTheBoard;
 import websocket.commands.ConnectCommand;
+import websocket.commands.LeaveCommand;
 import websocket.commands.MakeMoveCommand;
+import websocket.commands.ResignCommand;
 import websocket.messages.ServerMessage;
 
 import java.net.http.WebSocket;
@@ -166,9 +168,18 @@ public class ChessClient implements ServerMessageObserver {
                 MakeMoveCommand makeMoveCommand = new MakeMoveCommand(authToken,gameID,move);
                 wsCommunicator.sendMakeMoveMessage(makeMoveCommand);
             };
-            if (clientInput.equals("resign")) {};
-            if (clientInput.equals("leave")) {};
-            if (clientInput.equals("redraw")) {};
+            if (clientInput.equals("resign")) {
+                ResignCommand resignCommand = new ResignCommand(authToken, gameID);
+                wsCommunicator.sendResignMessage(resignCommand);
+            };
+            if (clientInput.equals("leave")) {
+                LeaveCommand leaveCommand = new LeaveCommand(authToken, gameID);
+                wsCommunicator.sendLeaveMessage(leaveCommand);
+                connectedToGame=false;
+            };
+            if (clientInput.equals("redraw")) {
+
+            };
             if (clientInput.equals("highlight")) {};
         };
     }
