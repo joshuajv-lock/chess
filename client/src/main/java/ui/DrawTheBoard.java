@@ -1,28 +1,32 @@
 package ui;
 
 import chess.ChessGame;
+import chess.ChessMove;
 import chess.ChessPiece;
 import chess.ChessPosition;
 
 import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.Collection;
 
 import static ui.EscapeSequences.*;
 
 public class DrawTheBoard {
 
     //loops through the board:
-    public void drawTheBoard(PrintStream out, ChessGame.TeamColor perspective, ChessGame game) {
+    public void drawTheBoard(PrintStream out, ChessGame.TeamColor perspective, ChessGame game, Collection<ChessMove> movesList) {
 
         drawCols(out, true, perspective);
 
+
         if (perspective == ChessGame.TeamColor.WHITE) {
             for (int row = 8; row >= 1; row--) {
-                drawRow(out,row,perspective,game);
+                drawRow(out,row,perspective,game,movesList);
             }
         }
         if (perspective == ChessGame.TeamColor.BLACK) {
             for (int row = 1; row <= 8; row++) {
-                drawRow(out,row,perspective,game);
+                drawRow(out,row,perspective,game,movesList);
             }
         }
 
@@ -45,34 +49,50 @@ public class DrawTheBoard {
 
     }
 
-    private static void drawRow(PrintStream out, int row, ChessGame.TeamColor perspective, ChessGame game) {
+    private static void drawRow(PrintStream out, int row, ChessGame.TeamColor perspective, ChessGame game, Collection<ChessMove> movesList) {
 
         out.print(row + " ");
 
         if (perspective == ChessGame.TeamColor.WHITE) {
             for (int col = 1; col <= 8; col++) {
-                drawSquare(out, row, col, game);
+                drawSquare(out, row, col, game, movesList);
             }
         }
 
         if (perspective == ChessGame.TeamColor.BLACK) {
             for (int col = 8; col >= 1; col--) {
-                drawSquare(out, row, col, game);
+                drawSquare(out, row, col, game, movesList);
             }
         }
 
         out.println(" " + row);
     }
 
-    private static void drawSquare(PrintStream out, int row, int col, ChessGame game){
 
-        if ((row + col) % 2 == 0) {
-            out.print(SET_BG_COLOR_BLACK);
-        }
-        else {
-            out.print(SET_BG_COLOR_GREEN);
+
+
+
+    private static void drawSquare(PrintStream out, int row, int col, ChessGame game, Collection<ChessMove> movesList){
+
+        Collection<ChessPosition>  endPositions = new ArrayList<>();
+
+        ChessPosition positionToCheck = new ChessPosition(row,col);
+
+        for (ChessMove move : movesList) {
+            endPositions.add(move.getEndPosition());
         }
 
+
+        if (endPositions.contains(positionToCheck)) {
+            out.print(SET_BG_COLOR_LIGHT_GREY);
+        }else {
+            if ((row + col) % 2 == 0) {
+                out.print(SET_BG_COLOR_BLACK);
+            }
+            else {
+                out.print(SET_BG_COLOR_GREEN);
+            }
+        }
 
         out.print("");
         ChessPiece piece = DrawTheBoard.getPiece(game,row,col);

@@ -17,9 +17,7 @@ import websocket.messages.LoadGameMessage;
 import websocket.messages.ServerMessage;
 
 import java.net.http.WebSocket;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Scanner;
+import java.util.*;
 
 public class ChessClient implements ServerMessageObserver {
 
@@ -77,12 +75,8 @@ public class ChessClient implements ServerMessageObserver {
                     int gameId = game.gameID();
                     JoinGameRequest request = new JoinGameRequest(authToken,color,gameId);
                     server.joinGame(request);
-                    DrawTheBoard board = new DrawTheBoard();
                     playGameHelper(authToken,gameId,color);
-                    if (color.equals("BLACK")) {
-                        board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK, currentGame);}
-                    else if (color.equals("WHITE")){
-                        board.drawTheBoard(System.out, ChessGame.TeamColor.WHITE, currentGame);}}
+                    }
                 if (clientInput.equals("observe game")) {
                     System.out.println("Please provide the game number from the game you would like to observe");
                     String observeGameInput = scanner.nextLine();
@@ -90,7 +84,7 @@ public class ChessClient implements ServerMessageObserver {
                     client.results.ListGameSingleResult game = givenList.get(gameNumber-1);
                     int gameId = game.gameID();
                     DrawTheBoard board = new DrawTheBoard();
-                    board.drawTheBoard(System.out, ChessGame.TeamColor.WHITE, currentGame);}
+                    board.drawTheBoard(System.out, ChessGame.TeamColor.WHITE, currentGame, Collections.EMPTY_LIST);}
                 if (clientInput.equals("help")) {
                     if (authToken == null) {
                         System.out.println("Here are the available commands you can type:");
@@ -122,21 +116,30 @@ public class ChessClient implements ServerMessageObserver {
     }
 
     ChessGame currentGame = null;
+    String currentPerspective = "";
 
     @Override
     public void displayMessage(ServerMessage serverMessage) {
         if (serverMessage instanceof LoadGameMessage) {
             LoadGameMessage loadGameMessage = (LoadGameMessage) serverMessage;
             currentGame = loadGameMessage.getGame();
+            if (currentPerspective.toUpperCase().equals("WHITE")) {
+                DrawTheBoard currentGameBoard = new DrawTheBoard();
+                currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE, currentGame,Collections.EMPTY_LIST);
+            } else if (currentPerspective.toUpperCase().equals("BLACK")) {
+                DrawTheBoard board = new DrawTheBoard();
+                board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK, currentGame,Collections.EMPTY_LIST);
+            }
         }
     }
 
     //play game helper function/loop
     public void playGameHelper(String authToken, int gameID, String color) throws ResponseException {
-
+        currentPerspective = color;
         WsCommunicator wsCommunicator = new WsCommunicator("http://localhost:8080",this);
         ConnectCommand connectCommand = new ConnectCommand(authToken, gameID);
         wsCommunicator.sendConnectMessage(connectCommand);
+
 
         boolean connectedToGame = true;
         while (connectedToGame){
@@ -191,17 +194,28 @@ public class ChessClient implements ServerMessageObserver {
                         "to view the board (white or black)");
                 String redrawInput = scanner.nextLine().toUpperCase();
                 if (redrawInput.equals("WHITE")) {
-                    DrawTheBoard currentGameBoard = currentGame.getBoard();
-                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame);
+                    DrawTheBoard currentGameBoard = new DrawTheBoard();
+                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,Collections.EMPTY_LIST);
                 }
                 else if (redrawInput.equals("BLACK")) {
                     DrawTheBoard board = new DrawTheBoard();
-                    board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame);
+                    board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,Collections.EMPTY_LIST);
                 } else {
                     System.out.println("please write either white or black");
                 }
             };
-            if (clientInput.equals("highlight")) {};
+            if (clientInput.equals("highlight")) {
+                System.out.println("Please provide the position of the piece for which you\n" +
+                        "you would like to see available moves");
+                String givenPosition = scanner.nextLine();
+                String[] sRowCol = givenPosition.split("");
+                int sCol = givenPosition.charAt(0) -'a' + 1;
+                int sRow = Integer.parseInt(sRowCol[1]);
+                ChessPosition originOfHighlight = new ChessPosition(sRow,sCol);
+                Collection<ChessMove> movesToHighlight = currentGame.validMoves(originOfHighlight);
+                DrawTheBoard currentGameBoard = new DrawTheBoard();
+                currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,movesToHighlight);
+            };
         };
     }
 }

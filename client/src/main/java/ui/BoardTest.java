@@ -4,6 +4,7 @@ import chess.ChessGame;
 
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 
 public class BoardTest {
 
@@ -20,6 +21,6 @@ public class BoardTest {
 
         DrawTheBoard board = new DrawTheBoard();
 
-        board.drawTheBoard(out, ChessGame.TeamColor.BLACK,game);
+        board.drawTheBoard(out, ChessGame.TeamColor.BLACK,game, Collections.EMPTY_LIST);
     }
 }
