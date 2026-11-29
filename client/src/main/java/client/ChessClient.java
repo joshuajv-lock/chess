@@ -13,7 +13,9 @@ import server.ServerMessageObserver;
 import server.WsCommunicator;
 import ui.DrawTheBoard;
 import websocket.commands.*;
+import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
 import websocket.messages.ServerMessage;
 
 import java.net.http.WebSocket;
@@ -83,8 +85,9 @@ public class ChessClient implements ServerMessageObserver {
                     int gameNumber = Integer.parseInt(observeGameInput);
                     client.results.ListGameSingleResult game = givenList.get(gameNumber-1);
                     int gameId = game.gameID();
-                    DrawTheBoard board = new DrawTheBoard();
-                    board.drawTheBoard(System.out, ChessGame.TeamColor.WHITE, currentGame, Collections.EMPTY_LIST);}
+                    currentPerspective = "WHITE";
+                    observerHelper(authToken,gameId,currentPerspective);
+                }
                 if (clientInput.equals("help")) {
                     if (authToken == null) {
                         System.out.println("Here are the available commands you can type:");
@@ -130,6 +133,10 @@ public class ChessClient implements ServerMessageObserver {
                 DrawTheBoard board = new DrawTheBoard();
                 board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK, currentGame,Collections.EMPTY_LIST);
             }
+        } else if (serverMessage instanceof NotificationMessage) {
+            System.out.println(((NotificationMessage) serverMessage).getMessage());
+        }else if (serverMessage instanceof ErrorMessage) {
+            System.out.println(((ErrorMessage) serverMessage).getErrorMessage());
         }
     }
 
@@ -196,10 +203,12 @@ public class ChessClient implements ServerMessageObserver {
                 if (redrawInput.equals("WHITE")) {
                     DrawTheBoard currentGameBoard = new DrawTheBoard();
                     currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,Collections.EMPTY_LIST);
+                    currentPerspective = "WHITE";
                 }
                 else if (redrawInput.equals("BLACK")) {
                     DrawTheBoard board = new DrawTheBoard();
                     board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,Collections.EMPTY_LIST);
+                    currentPerspective = "BLACK";
                 } else {
                     System.out.println("please write either white or black");
                 }
@@ -214,7 +223,72 @@ public class ChessClient implements ServerMessageObserver {
                 ChessPosition originOfHighlight = new ChessPosition(sRow,sCol);
                 Collection<ChessMove> movesToHighlight = currentGame.validMoves(originOfHighlight);
                 DrawTheBoard currentGameBoard = new DrawTheBoard();
-                currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,movesToHighlight);
+                if (currentPerspective.equals("WHITE")) {
+                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,movesToHighlight);
+                }
+                if (currentPerspective.equals("BLACK")) {
+                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,movesToHighlight);
+                }
+
+            };
+        };
+    }
+    public void observerHelper(String authToken, int gameID, String color) throws ResponseException {
+        currentPerspective = color;
+        WsCommunicator wsCommunicator = new WsCommunicator("http://localhost:8080",this);
+        ConnectCommand connectCommand = new ConnectCommand(authToken, gameID);
+        wsCommunicator.sendConnectMessage(connectCommand);
+
+
+        boolean connectedToGame = true;
+        while (connectedToGame){
+            String clientInput = scanner.nextLine();
+
+            if (clientInput.equals("help")) {
+                System.out.println("help - provides a list of possible commands");
+                System.out.println("leave - leaves the game");
+                System.out.println("redraw - draws the current board scenario for you");
+                System.out.println("highlight - shows available moves");
+            };
+            if (clientInput.equals("leave")) {
+                LeaveCommand leaveCommand = new LeaveCommand(authToken, gameID);
+                wsCommunicator.sendLeaveMessage(leaveCommand);
+                connectedToGame=false;
+            };
+            if (clientInput.equals("redraw")) {
+                System.out.println("Please provide the perspective from which you'd like" +
+                        "to view the board (white or black)");
+                String redrawInput = scanner.nextLine().toUpperCase();
+                if (redrawInput.equals("WHITE")) {
+                    DrawTheBoard currentGameBoard = new DrawTheBoard();
+                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,Collections.EMPTY_LIST);
+                    currentPerspective = "WHITE";
+                }
+                else if (redrawInput.equals("BLACK")) {
+                    DrawTheBoard board = new DrawTheBoard();
+                    board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,Collections.EMPTY_LIST);
+                    currentPerspective = "BLACK";
+                } else {
+                    System.out.println("please write either white or black");
+                }
+            };
+            if (clientInput.equals("highlight")) {
+                System.out.println("Please provide the position of the piece for which you\n" +
+                        "you would like to see available moves");
+                String givenPosition = scanner.nextLine();
+                String[] sRowCol = givenPosition.split("");
+                int sCol = givenPosition.charAt(0) -'a' + 1;
+                int sRow = Integer.parseInt(sRowCol[1]);
+                ChessPosition originOfHighlight = new ChessPosition(sRow,sCol);
+                Collection<ChessMove> movesToHighlight = currentGame.validMoves(originOfHighlight);
+                DrawTheBoard currentGameBoard = new DrawTheBoard();
+                if (currentPerspective.equals("WHITE")) {
+                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,movesToHighlight);
+                }
+                if (currentPerspective.equals("BLACK")) {
+                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,movesToHighlight);
+                }
+
             };
         };
     }
