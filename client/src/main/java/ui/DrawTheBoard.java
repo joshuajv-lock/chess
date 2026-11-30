@@ -14,19 +14,19 @@ import static ui.EscapeSequences.*;
 public class DrawTheBoard {
 
     //loops through the board:
-    public void drawTheBoard(PrintStream out, ChessGame.TeamColor perspective, ChessGame game, Collection<ChessMove> movesList) {
+    public void drawTheBoard(PrintStream out, ChessGame.TeamColor perspective, ChessGame game, Collection<ChessMove> movesList, ChessPosition selectedPosition) {
 
         drawCols(out, true, perspective);
 
 
         if (perspective == ChessGame.TeamColor.WHITE) {
             for (int row = 8; row >= 1; row--) {
-                drawRow(out,row,perspective,game,movesList);
+                drawRow(out,row,perspective,game,movesList,selectedPosition);
             }
         }
         if (perspective == ChessGame.TeamColor.BLACK) {
             for (int row = 1; row <= 8; row++) {
-                drawRow(out,row,perspective,game,movesList);
+                drawRow(out,row,perspective,game,movesList,selectedPosition);
             }
         }
 
@@ -49,19 +49,19 @@ public class DrawTheBoard {
 
     }
 
-    private static void drawRow(PrintStream out, int row, ChessGame.TeamColor perspective, ChessGame game, Collection<ChessMove> movesList) {
+    private static void drawRow(PrintStream out, int row, ChessGame.TeamColor perspective, ChessGame game, Collection<ChessMove> movesList, ChessPosition selectedPosition) {
 
         out.print(row + " ");
 
         if (perspective == ChessGame.TeamColor.WHITE) {
             for (int col = 1; col <= 8; col++) {
-                drawSquare(out, row, col, game, movesList);
+                drawSquare(out, row, col, game, movesList, selectedPosition);
             }
         }
 
         if (perspective == ChessGame.TeamColor.BLACK) {
             for (int col = 8; col >= 1; col--) {
-                drawSquare(out, row, col, game, movesList);
+                drawSquare(out, row, col, game, movesList, selectedPosition);
             }
         }
 
@@ -72,15 +72,17 @@ public class DrawTheBoard {
 
 
 
-    private static void drawSquare(PrintStream out, int row, int col, ChessGame game, Collection<ChessMove> movesList){
+    private static void drawSquare(PrintStream out, int row, int col, ChessGame game, Collection<ChessMove> movesList,ChessPosition selectedPosition){
 
         Collection<ChessPosition>  endPositions = new ArrayList<>();
 
         ChessPosition positionToCheck = new ChessPosition(row,col);
-        endPositions.add(positionToCheck);
 
         for (ChessMove move : movesList) {
             endPositions.add(move.getEndPosition());
+        }
+        if(selectedPosition != null){
+            endPositions.add(selectedPosition);
         }
 
 

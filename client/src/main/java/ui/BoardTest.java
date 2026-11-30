@@ -21,6 +21,6 @@ public class BoardTest {
 
         DrawTheBoard board = new DrawTheBoard();
 
-        board.drawTheBoard(out, ChessGame.TeamColor.BLACK,game, Collections.EMPTY_LIST);
+        board.drawTheBoard(out, ChessGame.TeamColor.BLACK,game, Collections.EMPTY_LIST,null);
     }
 }

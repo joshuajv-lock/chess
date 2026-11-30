@@ -123,10 +123,10 @@ public class ChessClient implements ServerMessageObserver {
             currentGame = loadGameMessage.getGame();
             if (currentPerspective.toUpperCase().equals("WHITE")) {
                 DrawTheBoard currentGameBoard = new DrawTheBoard();
-                currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE, currentGame,Collections.EMPTY_LIST);
+                currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE, currentGame,Collections.EMPTY_LIST,null);
             } else if (currentPerspective.toUpperCase().equals("BLACK")) {
                 DrawTheBoard board = new DrawTheBoard();
-                board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK, currentGame,Collections.EMPTY_LIST);
+                board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK, currentGame,Collections.EMPTY_LIST,null);
             }
         } else if (serverMessage instanceof NotificationMessage) {
             System.out.println(((NotificationMessage) serverMessage).getMessage());
@@ -222,12 +222,12 @@ public class ChessClient implements ServerMessageObserver {
                 String redrawInput = scanner.nextLine().toUpperCase();
                 if (redrawInput.equals("WHITE")) {
                     DrawTheBoard currentGameBoard = new DrawTheBoard();
-                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,Collections.EMPTY_LIST);
+                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,Collections.EMPTY_LIST,null);
                     currentPerspective = "WHITE";
                 }
                 else if (redrawInput.equals("BLACK")) {
                     DrawTheBoard board = new DrawTheBoard();
-                    board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,Collections.EMPTY_LIST);
+                    board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,Collections.EMPTY_LIST,null);
                     currentPerspective = "BLACK";
                 } else {
                     System.out.println("please write either white or black");
@@ -244,10 +244,10 @@ public class ChessClient implements ServerMessageObserver {
                 Collection<ChessMove> movesToHighlight = currentGame.validMoves(originOfHighlight);
                 DrawTheBoard currentGameBoard = new DrawTheBoard();
                 if (currentPerspective.equals("WHITE")) {
-                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,movesToHighlight);
+                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,movesToHighlight,null);
                 }
                 if (currentPerspective.equals("BLACK")) {
-                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,movesToHighlight);
+                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,movesToHighlight,null);
                 }
 
             };
@@ -281,12 +281,12 @@ public class ChessClient implements ServerMessageObserver {
                 String redrawInput = scanner.nextLine().toUpperCase();
                 if (redrawInput.equals("WHITE")) {
                     DrawTheBoard currentGameBoard = new DrawTheBoard();
-                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,Collections.EMPTY_LIST);
+                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,Collections.EMPTY_LIST, null);
                     currentPerspective = "WHITE";
                 }
                 else if (redrawInput.equals("BLACK")) {
                     DrawTheBoard board = new DrawTheBoard();
-                    board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,Collections.EMPTY_LIST);
+                    board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,Collections.EMPTY_LIST, null);
                     currentPerspective = "BLACK";
                 } else {
                     System.out.println("please write either white or black");
@@ -303,10 +303,10 @@ public class ChessClient implements ServerMessageObserver {
                 Collection<ChessMove> movesToHighlight = currentGame.validMoves(originOfHighlight);
                 DrawTheBoard currentGameBoard = new DrawTheBoard();
                 if (currentPerspective.equals("WHITE")) {
-                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,movesToHighlight);
+                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,movesToHighlight,originOfHighlight);
                 }
                 if (currentPerspective.equals("BLACK")) {
-                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,movesToHighlight);
+                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,movesToHighlight,originOfHighlight);
                 }
 
             };
