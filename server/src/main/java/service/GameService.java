@@ -47,6 +47,9 @@ public class GameService {
             //create the game
             //create an ID
             int gameID = nextGameID.getAndIncrement();
+            while (gameDAO.getGame(gameID) != null){
+                gameID = nextGameID.getAndIncrement();
+            }
 
             //leave white and black username empty
 
