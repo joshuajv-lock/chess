@@ -244,10 +244,10 @@ public class ChessClient implements ServerMessageObserver {
                 Collection<ChessMove> movesToHighlight = currentGame.validMoves(originOfHighlight);
                 DrawTheBoard currentGameBoard = new DrawTheBoard();
                 if (currentPerspective.equals("WHITE")) {
-                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,movesToHighlight,null);
+                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,movesToHighlight,originOfHighlight);
                 }
                 if (currentPerspective.equals("BLACK")) {
-                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,movesToHighlight,null);
+                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,movesToHighlight,originOfHighlight);
                 }
 
             };
