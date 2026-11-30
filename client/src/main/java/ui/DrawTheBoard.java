@@ -77,6 +77,7 @@ public class DrawTheBoard {
         Collection<ChessPosition>  endPositions = new ArrayList<>();
 
         ChessPosition positionToCheck = new ChessPosition(row,col);
+        endPositions.add(positionToCheck);
 
         for (ChessMove move : movesList) {
             endPositions.add(move.getEndPosition());

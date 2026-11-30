@@ -64,7 +64,10 @@ public class ChessClient implements ServerMessageObserver {
                     givenList.clear();
                     int gameNumber = 1;
                     for (ListGameSingleResult game : result.games()) {
-                        System.out.println(gameNumber + ". "+game);
+                        String whitePlayer = game.whiteUsername() == null ? "empty" : game.whiteUsername();
+                        String blackPlayer = game.blackUsername() == null ? "empty" : game.blackUsername();
+                        System.out.println(gameNumber + ". "+"Game Name: "+game.gameName()+", " +"White player: "+whitePlayer+","+
+                        " Black player: "+blackPlayer);
                         givenList.add(game);
                         gameNumber++;}}
                 if (clientInput.equals("play game")) {
@@ -188,8 +191,16 @@ public class ChessClient implements ServerMessageObserver {
                 wsCommunicator.sendMakeMoveMessage(makeMoveCommand);
             };
             if (clientInput.equals("resign")) {
-                ResignCommand resignCommand = new ResignCommand(authToken, gameID);
-                wsCommunicator.sendResignMessage(resignCommand);
+
+                System.out.println("Confirm you would like to forfeit the game by typing the word \"forfeit\" " +
+                        "as shown, the key is case sensitive");
+                if (scanner.nextLine().equals("forfeit")){
+                    ResignCommand resignCommand = new ResignCommand(authToken, gameID);
+                    wsCommunicator.sendResignMessage(resignCommand);
+                }
+                else {
+                    continue;
+                }
             };
             if (clientInput.equals("leave")) {
                 LeaveCommand leaveCommand = new LeaveCommand(authToken, gameID);

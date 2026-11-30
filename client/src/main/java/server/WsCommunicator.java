@@ -63,6 +63,17 @@ public class WsCommunicator extends Endpoint {
     public void onOpen(Session session, EndpointConfig endpointConfig) {
     }
 
+    @Override
+    public void onClose(Session session, CloseReason closeReason) {
+        System.out.println("Client websocket closed" + closeReason);
+    }
+
+    @Override
+    public void onError(Session session, Throwable throwable) {
+        System.out.println("Client websocket errored" + throwable.getMessage());
+        throwable.printStackTrace();
+    }
+
     public void sendConnectMessage(ConnectCommand connectCommand) throws ResponseException{
         String jsonCommand = new Gson().toJson(connectCommand);
         try {

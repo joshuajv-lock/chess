@@ -14,7 +14,9 @@ public class ConnectionManager {
     }
 
     public void removeConnection(Connection connection) {
+
         myConnections.remove(connection);
+        System.out.println("removeConnection ran for" + connection.username);
     }
 
     public void broadcast(String message, Connection connection) {

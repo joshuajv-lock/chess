@@ -9,6 +9,8 @@ import dataaccess.GameDAO;
 import io.javalin.websocket.WsCloseContext;
 import io.javalin.websocket.WsConnectContext;
 import io.javalin.websocket.WsMessageContext;
+import jakarta.websocket.CloseReason;
+import jakarta.websocket.Session;
 import model.AuthData;
 import model.GameData;
 import websocket.commands.MakeMoveCommand;
@@ -28,6 +30,7 @@ public class WsHandler {
     }
 
     public void onConnect(WsConnectContext ctx){
+        ctx.enableAutomaticPings();
         System.out.println("WebSocket connected");
     }
 
@@ -87,7 +90,10 @@ public class WsHandler {
 
             NotificationMessage notificationMessage = new NotificationMessage(message);
             String notificationJson = new Gson().toJson(notificationMessage);
+
+
             connectionManager.sendWithoutReception(notificationJson,connection);
+
 
         }
 
@@ -210,13 +216,17 @@ public class WsHandler {
 
             LoadGameMessage loadGameMessage = new LoadGameMessage(gameData.game());
             String loadGameString = new Gson().toJson(loadGameMessage);
+            System.out.println("Before braodcast runs in make move");
             connectionManager.broadcast(loadGameString,connection);
+            System.out.println("after braodcast runs in make move");
 
             String message = (username + " has executed: "+ move+ " as their move");
 
             NotificationMessage notificationMessage = new NotificationMessage(message);
             String notificationJson = new Gson().toJson(notificationMessage);
+            System.out.println("Before sendwithoutreception runs in make move");
             connectionManager.sendWithoutReception(notificationJson,connection);
+            System.out.println("after sendwithoutreception runs in make move");
 
             String conditionalMessage;
             if (!colorInDanger.equals("")) {
@@ -355,11 +365,16 @@ public class WsHandler {
 
     public void onClose(WsCloseContext ctx){
 
+        System.out.println("onClose ran for"+ ctx);
+
         Connection connection = connectionManager.getConnection(ctx);
 
         if (connection!= null){
             connectionManager.removeConnection(connection);
         }
     }
+
+
+
 
 }

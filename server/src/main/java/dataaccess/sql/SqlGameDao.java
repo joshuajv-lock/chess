@@ -62,6 +62,8 @@ public class SqlGameDao implements GameDAO {
             statement.executeUpdate();
         }
         catch (SQLException e) {
+            System.out.println(e.getMessage());
+
             throw new DataAccessException(
                     "The info was not inserted into the table",
                     e
