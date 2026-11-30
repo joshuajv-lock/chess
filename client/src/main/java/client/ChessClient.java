@@ -59,18 +59,10 @@ public class ChessClient implements ServerMessageObserver {
                     System.out.println("Game created successfully.");}
                 if (clientInput.equals("list games")) {
                     System.out.println("We are attempting to get the list of games for you");
-                    ListGamesRequest request = new ListGamesRequest(authToken);
-                    ListGamesResult result = server.listGames(request);
-                    givenList.clear();
-                    int gameNumber = 1;
-                    for (ListGameSingleResult game : result.games()) {
-                        String whitePlayer = game.whiteUsername() == null ? "empty" : game.whiteUsername();
-                        String blackPlayer = game.blackUsername() == null ? "empty" : game.blackUsername();
-                        System.out.println(gameNumber + ". "+"Game Name: "+game.gameName()+", " +"White player: "+whitePlayer+","+
-                        " Black player: "+blackPlayer);
-                        givenList.add(game);
-                        gameNumber++;}}
+                    givenList = listGamesHelper(authToken);
+                }
                 if (clientInput.equals("play game")) {
+                    givenList= listGamesHelper(authToken);
                     System.out.println("Please provide the game number and the color you'd like to be, separated by spaces.");
                     String joinGameInput = scanner.nextLine();
                     String[] params = joinGameInput.split(" ");
@@ -142,6 +134,23 @@ public class ChessClient implements ServerMessageObserver {
             System.out.println(((ErrorMessage) serverMessage).getErrorMessage());
         }
     }
+
+    private ArrayList<ListGameSingleResult> listGamesHelper(String authToken) throws ResponseException{
+        ListGamesRequest request = new ListGamesRequest(authToken);
+        ListGamesResult result = server.listGames(request);
+
+        ArrayList<ListGameSingleResult> games = new ArrayList<>();
+
+        int gameNumber = 1;
+        for (ListGameSingleResult game : result.games()) {
+            String whitePlayer = game.whiteUsername() == null ? "empty" : game.whiteUsername();
+            String blackPlayer = game.blackUsername() == null ? "empty" : game.blackUsername();
+            System.out.println(gameNumber + ". "+"Game Name: "+game.gameName()+", " +"White player: "+whitePlayer+","+
+                    " Black player: "+blackPlayer);
+            games.add(game);
+            gameNumber++;}
+        return games;
+    };
 
     //play game helper function/loop
     public void playGameHelper(String authToken, int gameID, String color) throws ResponseException {
