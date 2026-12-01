@@ -159,7 +159,7 @@ public class WsHandler {
 
             return;
         }
-        dangerScenario(game, connection);
+        dangerScenario(game, connection, gameData);
         //send message
         GameData updatedGameWithMove = new GameData(gameID, gameData.whiteUsername(),gameData.blackUsername(),gameName,game);
         gameDao.updateGame(updatedGameWithMove);
@@ -181,34 +181,42 @@ public class WsHandler {
 
     };
 
-    public void dangerScenario(ChessGame game, Connection connection){
+    public void dangerScenario(ChessGame game, Connection connection, GameData gameData){
 
         String colorInDanger = "";
         String dangerScenario = "";
+        String usernameInDanger = "";
         if (game.isInCheck(ChessGame.TeamColor.WHITE)) {
+            usernameInDanger = gameData.whiteUsername();
             colorInDanger = "WHITE";
             dangerScenario = "is in Check";
         }
         if (game.isInCheck(ChessGame.TeamColor.BLACK)) {
+            usernameInDanger = gameData.blackUsername();
             colorInDanger = "BLACK";
             dangerScenario = "is in Check";
         }
         if (game.isInCheckmate(ChessGame.TeamColor.BLACK)) {
+            usernameInDanger = gameData.blackUsername();
             colorInDanger = "BLACK";
             dangerScenario = "is in Checkmate";
             game.setGameOver(true);
         }
         if (game.isInCheckmate(ChessGame.TeamColor.WHITE)) {
+
+            usernameInDanger = gameData.whiteUsername();
             colorInDanger = "WHITE";
             dangerScenario = "is in Checkmate";
             game.setGameOver(true);
         }
         if (game.isInStalemate(ChessGame.TeamColor.BLACK)) {
+            usernameInDanger = gameData.blackUsername();
             colorInDanger = "BLACK";
             dangerScenario = "is in Stalemate";
             game.setGameOver(true);
         }
         if (game.isInStalemate(ChessGame.TeamColor.WHITE)) {
+            usernameInDanger = gameData.whiteUsername();
             colorInDanger = "WHITE";
             dangerScenario = "is in Stalemate";
             game.setGameOver(true);
@@ -216,7 +224,7 @@ public class WsHandler {
 
         String conditionalMessage;
         if (!colorInDanger.equals("")) {
-            conditionalMessage = colorInDanger +" "+ dangerScenario;
+            conditionalMessage = colorInDanger +"("+ usernameInDanger + ")" + dangerScenario;
             NotificationMessage notificationMessageConditional = new NotificationMessage(conditionalMessage);
             String notificationJsonConditional = new Gson().toJson(notificationMessageConditional);
             connectionManager.broadcast(notificationJsonConditional,connection);

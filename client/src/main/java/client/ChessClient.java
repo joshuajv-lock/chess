@@ -41,9 +41,9 @@ public class ChessClient implements ServerMessageObserver {
                     RegisterRequest request = new RegisterRequest(params[0], params[1], params[2]);
                     RegisterResult result = server.register(request);
                     authToken = result.authToken();}
-                if (clientInput.equals("quit")) {
+                else if (clientInput.equals("quit")) {
                     break;}
-                if (clientInput.equals("login")) {
+                else if (clientInput.equals("login")) {
                     System.out.println("Please provide: your username and password separated by spaces. " +
                             "If you don't have an account, you must first register");
                     String loginInput = scanner.nextLine();
@@ -51,17 +51,17 @@ public class ChessClient implements ServerMessageObserver {
                     LoginRequest request = new LoginRequest(params[0], params[1]);
                     LoginResult result = server.login(request);
                     authToken = result.authToken();}
-                if (clientInput.equals("create game")) {
+                else if (clientInput.equals("create game")) {
                     System.out.println("Please Provide the name of the game you would like to create");
                     String gameNameLine = scanner.nextLine();
                     CreateGameRequest request = new CreateGameRequest(authToken,gameNameLine);
                     server.createGame(request);
                     System.out.println("Game created successfully.");}
-                if (clientInput.equals("list games")) {
+                else if (clientInput.equals("list games")) {
                     System.out.println("We are attempting to get the list of games for you");
                     givenList = listGamesHelper(authToken);
                 }
-                if (clientInput.equals("play game")) {
+                else if (clientInput.equals("play game")) {
                     givenList= listGamesHelper(authToken);
                     System.out.println("Please provide the game number and the color you'd like to be, separated by spaces.");
                     String joinGameInput = scanner.nextLine();
@@ -74,7 +74,7 @@ public class ChessClient implements ServerMessageObserver {
                     server.joinGame(request);
                     playGameHelper(authToken,gameId,color);
                     }
-                if (clientInput.equals("observe game")) {
+                else if (clientInput.equals("observe game")) {
                     System.out.println("Please provide the game number from the game you would like to observe");
                     String observeGameInput = scanner.nextLine();
                     int gameNumber = Integer.parseInt(observeGameInput);
@@ -83,7 +83,7 @@ public class ChessClient implements ServerMessageObserver {
                     currentPerspective = "WHITE";
                     observerHelper(authToken,gameId,currentPerspective);
                 }
-                if (clientInput.equals("help")) {
+                else if (clientInput.equals("help")) {
                     if (authToken == null) {
                         System.out.println("Here are the available commands you can type:");
                         System.out.println("register: register yourself");
@@ -99,11 +99,14 @@ public class ChessClient implements ServerMessageObserver {
                         System.out.println("observe game: observe a game");
                         System.out.println("logout: logs you out");
                         System.out.println("help - provides a list of possible commands");}}
-                if (clientInput.equals("logout")) {
+                else if (clientInput.equals("logout")) {
                     LogoutRequest request = new LogoutRequest(authToken);
                     server.logout(request);
                     authToken = null;
-                    System.out.println("You have been logged out successfully.");}}
+                    System.out.println("You have been logged out successfully.");}
+            else {
+                failureHelper();
+                }}
             catch (ResponseException e) {
                 System.out.println("Error: Unable to complete request" + e.getMessage());}
             catch (NumberFormatException | IndexOutOfBoundsException e) {
@@ -194,8 +197,8 @@ public class ChessClient implements ServerMessageObserver {
 
                 if (clientInput.equals("help")) {
                     playGameHelpList();
-                };
-                if (clientInput.equals("move")) {
+                }
+                else if (clientInput.equals("move")) {
                     System.out.println("Please provide your pieces starting position and desired position seperated by spaces \n" +
                             "Ex: e2 e4\n" +
                             "If your pawn has reached the other teams last row please insert the piece you would like as well\n" +
@@ -221,8 +224,8 @@ public class ChessClient implements ServerMessageObserver {
                     ChessMove move = new ChessMove(startingPosition,endingPosition,promotionPiece);
                     MakeMoveCommand makeMoveCommand = new MakeMoveCommand(authToken,gameID,move);
                     wsCommunicator.sendMakeMoveMessage(makeMoveCommand);
-                };
-                if (clientInput.equals("resign")) {
+                }
+                else if (clientInput.equals("resign")) {
 
                     System.out.println("Confirm you would like to forfeit the game by typing the word \"forfeit\" " +
                             "as shown, the key is case sensitive");
@@ -233,16 +236,19 @@ public class ChessClient implements ServerMessageObserver {
                     else {
                         continue;
                     }
-                };
-                if (clientInput.equals("leave")) {
+                }
+                else if (clientInput.equals("leave")) {
                     connectedToGame = leaveHelper(authToken,gameID,wsCommunicator);
-                };
-                if (clientInput.equals("redraw")) {
+                }
+                else if (clientInput.equals("redraw")) {
                     redrawHelper();
-                };
-                if (clientInput.equals("highlight")) {
+                }
+                else if (clientInput.equals("highlight")) {
                     higlightHelper();
-                };
+                }
+                else {
+                    failureHelper();
+                }
             }
             catch (IndexOutOfBoundsException | IllegalArgumentException e) {
                 System.out.println("Invalid Input. please follow the instructions exactly\n" +
@@ -251,6 +257,11 @@ public class ChessClient implements ServerMessageObserver {
 
         };
     }
+
+    public void failureHelper(){
+        System.out.println("that command did not work. type: \"help\" if you would like to see a list of commands");
+
+    };
 
     public boolean leaveHelper(String authToken, int gameID, WsCommunicator wsCommunicator) throws ResponseException {
         LeaveCommand leaveCommand = new LeaveCommand(authToken, gameID);
@@ -286,23 +297,36 @@ public class ChessClient implements ServerMessageObserver {
 
         boolean connectedToGame = true;
         while (connectedToGame){
-            String clientInput = scanner.nextLine();
 
-            if (clientInput.equals("help")) {
-                System.out.println("help - provides a list of possible commands");
-                System.out.println("leave - leaves the game");
-                System.out.println("redraw - draws the current board scenario for you");
-                System.out.println("highlight - shows available moves");
-            };
-            if (clientInput.equals("leave")) {
-                connectedToGame = leaveHelper(authToken, gameID, wsCommunicator);
-            };
-            if (clientInput.equals("redraw")) {
-                redrawHelper();
-            };
-            if (clientInput.equals("highlight")) {
-                higlightHelper();
-            };
+            try {
+                String clientInput = scanner.nextLine();
+
+                if (clientInput.equals("help")) {
+                    System.out.println("help - provides a list of possible commands");
+                    System.out.println("leave - leaves the game");
+                    System.out.println("redraw - draws the current board scenario for you");
+                    System.out.println("highlight - shows available moves");
+                }
+                else if (clientInput.equals("leave")) {
+                    connectedToGame = leaveHelper(authToken, gameID, wsCommunicator);
+                }
+                else if (clientInput.equals("redraw")) {
+                    redrawHelper();
+                }
+                else if (clientInput.equals("highlight")) {
+                    higlightHelper();
+                }
+                else {
+                    failureHelper();
+                };
+            }
+            catch (ResponseException e){
+                System.out.println("When typing commands " +
+                        "please type exactly what is prompted. you can write help to to " +
+                        "tell you what your options are");
+            }
+
+
         };
     }
 }
