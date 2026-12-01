@@ -14,7 +14,8 @@ import static ui.EscapeSequences.*;
 public class DrawTheBoard {
 
     //loops through the board:
-    public void drawTheBoard(PrintStream out, ChessGame.TeamColor perspective, ChessGame game, Collection<ChessMove> movesList, ChessPosition selectedPosition) {
+    public void drawTheBoard(PrintStream out, ChessGame.TeamColor perspective, ChessGame game, Collection<ChessMove>
+            movesList, ChessPosition selectedPosition) {
 
         drawCols(out, true, perspective);
 
@@ -49,7 +50,8 @@ public class DrawTheBoard {
 
     }
 
-    private static void drawRow(PrintStream out, int row, ChessGame.TeamColor perspective, ChessGame game, Collection<ChessMove> movesList, ChessPosition selectedPosition) {
+    private static void drawRow(PrintStream out, int row, ChessGame.TeamColor perspective,
+                                ChessGame game, Collection<ChessMove> movesList, ChessPosition selectedPosition) {
 
         out.print(row + " ");
 
@@ -72,7 +74,8 @@ public class DrawTheBoard {
 
 
 
-    private static void drawSquare(PrintStream out, int row, int col, ChessGame game, Collection<ChessMove> movesList,ChessPosition selectedPosition){
+    private static void drawSquare(PrintStream out, int row, int col,
+                                   ChessGame game, Collection<ChessMove> movesList,ChessPosition selectedPosition){
 
         Collection<ChessPosition>  endPositions = new ArrayList<>();
 

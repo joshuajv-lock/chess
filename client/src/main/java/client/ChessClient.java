@@ -152,6 +152,33 @@ public class ChessClient implements ServerMessageObserver {
         return games;
     };
 
+    public void redrawHelper(){
+        System.out.println("Please provide the perspective from which you'd like" +
+                "to view the board (white or black)");
+        String redrawInput = scanner.nextLine().toUpperCase();
+        if (redrawInput.equals("WHITE")) {
+            DrawTheBoard currentGameBoard = new DrawTheBoard();
+            currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,Collections.EMPTY_LIST,null);
+            currentPerspective = "WHITE";
+        }
+        else if (redrawInput.equals("BLACK")) {
+            DrawTheBoard board = new DrawTheBoard();
+            board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,Collections.EMPTY_LIST,null);
+            currentPerspective = "BLACK";
+        } else {
+            System.out.println("please write either white or black");
+        }
+    };
+
+    public void playGameHelpList(){
+        System.out.println("help - provides a list of possible commands");
+        System.out.println("move - allows you to make a move");
+        System.out.println("resign - forfeits and ends the game");
+        System.out.println("leave - leaves the game");
+        System.out.println("redraw - draws the current board scenario for you");
+        System.out.println("highlight - shows available moves");
+    };
+
     //play game helper function/loop
     public void playGameHelper(String authToken, int gameID, String color) throws ResponseException {
         currentPerspective = color;
@@ -166,12 +193,7 @@ public class ChessClient implements ServerMessageObserver {
                 String clientInput = scanner.nextLine();
 
                 if (clientInput.equals("help")) {
-                    System.out.println("help - provides a list of possible commands");
-                    System.out.println("move - allows you to make a move");
-                    System.out.println("resign - forfeits and ends the game");
-                    System.out.println("leave - leaves the game");
-                    System.out.println("redraw - draws the current board scenario for you");
-                    System.out.println("highlight - shows available moves");
+                    playGameHelpList();
                 };
                 if (clientInput.equals("move")) {
                     System.out.println("Please provide your pieces starting position and desired position seperated by spaces \n" +
@@ -218,21 +240,7 @@ public class ChessClient implements ServerMessageObserver {
                     connectedToGame=false;
                 };
                 if (clientInput.equals("redraw")) {
-                    System.out.println("Please provide the perspective from which you'd like" +
-                            "to view the board (white or black)");
-                    String redrawInput = scanner.nextLine().toUpperCase();
-                    if (redrawInput.equals("WHITE")) {
-                        DrawTheBoard currentGameBoard = new DrawTheBoard();
-                        currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,Collections.EMPTY_LIST,null);
-                        currentPerspective = "WHITE";
-                    }
-                    else if (redrawInput.equals("BLACK")) {
-                        DrawTheBoard board = new DrawTheBoard();
-                        board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,Collections.EMPTY_LIST,null);
-                        currentPerspective = "BLACK";
-                    } else {
-                        System.out.println("please write either white or black");
-                    }
+                    redrawHelper();
                 };
                 if (clientInput.equals("highlight")) {
                     System.out.println("Please provide the position of the piece for which you\n" +
@@ -283,21 +291,7 @@ public class ChessClient implements ServerMessageObserver {
                 connectedToGame=false;
             };
             if (clientInput.equals("redraw")) {
-                System.out.println("Please provide the perspective from which you'd like" +
-                        "to view the board (white or black)");
-                String redrawInput = scanner.nextLine().toUpperCase();
-                if (redrawInput.equals("WHITE")) {
-                    DrawTheBoard currentGameBoard = new DrawTheBoard();
-                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,Collections.EMPTY_LIST, null);
-                    currentPerspective = "WHITE";
-                }
-                else if (redrawInput.equals("BLACK")) {
-                    DrawTheBoard board = new DrawTheBoard();
-                    board.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,Collections.EMPTY_LIST, null);
-                    currentPerspective = "BLACK";
-                } else {
-                    System.out.println("please write either white or black");
-                }
+                redrawHelper();
             };
             if (clientInput.equals("highlight")) {
                 System.out.println("Please provide the position of the piece for which you\n" +
