@@ -241,22 +241,7 @@ public class ChessClient implements ServerMessageObserver {
                     redrawHelper();
                 };
                 if (clientInput.equals("highlight")) {
-                    System.out.println("Please provide the position of the piece for which you\n" +
-                            "you would like to see available moves");
-                    String givenPosition = scanner.nextLine();
-                    String[] sRowCol = givenPosition.split("");
-                    int sCol = givenPosition.charAt(0) -'a' + 1;
-                    int sRow = Integer.parseInt(sRowCol[1]);
-                    ChessPosition originOfHighlight = new ChessPosition(sRow,sCol);
-                    Collection<ChessMove> movesToHighlight = currentGame.validMoves(originOfHighlight);
-                    DrawTheBoard currentGameBoard = new DrawTheBoard();
-                    if (currentPerspective.equals("WHITE")) {
-                        currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,movesToHighlight,originOfHighlight);
-                    }
-                    if (currentPerspective.equals("BLACK")) {
-                        currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,movesToHighlight,originOfHighlight);
-                    }
-
+                    higlightHelper();
                 };
             }
             catch (IndexOutOfBoundsException | IllegalArgumentException e) {
@@ -272,6 +257,24 @@ public class ChessClient implements ServerMessageObserver {
         wsCommunicator.sendLeaveMessage(leaveCommand);
         boolean connectedToGame=false;
         return connectedToGame;
+    };
+
+    public void higlightHelper() {
+        System.out.println("Please provide the position of the piece for which you\n" +
+                "you would like to see available moves");
+        String givenPosition = scanner.nextLine();
+        String[] sRowCol = givenPosition.split("");
+        int sCol = givenPosition.charAt(0) -'a' + 1;
+        int sRow = Integer.parseInt(sRowCol[1]);
+        ChessPosition originOfHighlight = new ChessPosition(sRow,sCol);
+        Collection<ChessMove> movesToHighlight = currentGame.validMoves(originOfHighlight);
+        DrawTheBoard currentGameBoard = new DrawTheBoard();
+        if (currentPerspective.equals("WHITE")) {
+            currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,movesToHighlight,originOfHighlight);
+        }
+        if (currentPerspective.equals("BLACK")) {
+            currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,movesToHighlight,originOfHighlight);
+        }
     };
 
     public void observerHelper(String authToken, int gameID, String color) throws ResponseException {
@@ -298,22 +301,7 @@ public class ChessClient implements ServerMessageObserver {
                 redrawHelper();
             };
             if (clientInput.equals("highlight")) {
-                System.out.println("Please provide the position of the piece for which you\n" +
-                        "you would like to see available moves");
-                String givenPosition = scanner.nextLine();
-                String[] sRowCol = givenPosition.split("");
-                int sCol = givenPosition.charAt(0) -'a' + 1;
-                int sRow = Integer.parseInt(sRowCol[1]);
-                ChessPosition originOfHighlight = new ChessPosition(sRow,sCol);
-                Collection<ChessMove> movesToHighlight = currentGame.validMoves(originOfHighlight);
-                DrawTheBoard currentGameBoard = new DrawTheBoard();
-                if (currentPerspective.equals("WHITE")) {
-                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.WHITE,currentGame,movesToHighlight,originOfHighlight);
-                }
-                if (currentPerspective.equals("BLACK")) {
-                    currentGameBoard.drawTheBoard(System.out, ChessGame.TeamColor.BLACK,currentGame,movesToHighlight,originOfHighlight);
-                }
-
+                higlightHelper();
             };
         };
     }

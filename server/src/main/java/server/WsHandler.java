@@ -104,15 +104,12 @@ public class WsHandler {
             ctx.send(new Gson().toJson(errorMessage));
             return;
         }
-
         String username = authData.username();
         String gameName = gameData.gameName();
         ChessGame game = gameData.game();
-
         MakeMoveCommand makeMoveCommand = new
                 Gson().fromJson(ctx.message(), MakeMoveCommand.class);
         ChessMove move = makeMoveCommand.getMove();
-
         if (move == null) {
             ErrorMessage errorMessage = new ErrorMessage("Error: that move does not exist");
             ctx.send(new Gson().toJson(errorMessage));
@@ -123,7 +120,6 @@ public class WsHandler {
             ctx.send(new Gson().toJson(errorMessage));
             return;
         }
-
         //correct team turn
         ChessGame.TeamColor playerTeamColor = null;
         if (username.equals(gameData.blackUsername())) {
@@ -138,7 +134,6 @@ public class WsHandler {
             ctx.send(new Gson().toJson(errorMessage));
             return;
         }
-
         Connection connection = connectionManager.getConnection(ctx);
 
         if (connection == null) {
@@ -146,7 +141,6 @@ public class WsHandler {
             ctx.send(new Gson().toJson(errorMessage));
             return;
         }
-
         if (game.isGameOver()){
             ErrorMessage errorMessage = new ErrorMessage("Error: " +
                     "you cannot make a move, the game is already over");
@@ -167,8 +161,6 @@ public class WsHandler {
         }
         dangerScenario(game, connection);
         //send message
-
-
         GameData updatedGameWithMove = new GameData(gameID, gameData.whiteUsername(),gameData.blackUsername(),gameName,game);
         gameDao.updateGame(updatedGameWithMove);
 
