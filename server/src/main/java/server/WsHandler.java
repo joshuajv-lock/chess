@@ -165,9 +165,31 @@ public class WsHandler {
 
             return;
         }
-
+        dangerScenario(game, connection);
         //send message
 
+
+        GameData updatedGameWithMove = new GameData(gameID, gameData.whiteUsername(),gameData.blackUsername(),gameName,game);
+        gameDao.updateGame(updatedGameWithMove);
+
+        LoadGameMessage loadGameMessage = new LoadGameMessage(gameData.game());
+        String loadGameString = new Gson().toJson(loadGameMessage);
+        System.out.println("Before braodcast runs in make move");
+        connectionManager.broadcast(loadGameString,connection);
+        System.out.println("after braodcast runs in make move");
+
+        String message = (username + " has executed: "+ move+ " as their move");
+
+        NotificationMessage notificationMessage = new NotificationMessage(message);
+        String notificationJson = new Gson().toJson(notificationMessage);
+        System.out.println("Before sendwithoutreception runs in make move");
+        connectionManager.sendWithoutReception(notificationJson,connection);
+        System.out.println("after sendwithoutreception runs in make move");
+
+
+    };
+
+    public void dangerScenario(ChessGame game, Connection connection){
 
         String colorInDanger = "";
         String dangerScenario = "";
@@ -199,23 +221,6 @@ public class WsHandler {
             dangerScenario = "is in Stalemate";
             game.setGameOver(true);
         }
-
-        GameData updatedGameWithMove = new GameData(gameID, gameData.whiteUsername(),gameData.blackUsername(),gameName,game);
-        gameDao.updateGame(updatedGameWithMove);
-
-        LoadGameMessage loadGameMessage = new LoadGameMessage(gameData.game());
-        String loadGameString = new Gson().toJson(loadGameMessage);
-        System.out.println("Before braodcast runs in make move");
-        connectionManager.broadcast(loadGameString,connection);
-        System.out.println("after braodcast runs in make move");
-
-        String message = (username + " has executed: "+ move+ " as their move");
-
-        NotificationMessage notificationMessage = new NotificationMessage(message);
-        String notificationJson = new Gson().toJson(notificationMessage);
-        System.out.println("Before sendwithoutreception runs in make move");
-        connectionManager.sendWithoutReception(notificationJson,connection);
-        System.out.println("after sendwithoutreception runs in make move");
 
         String conditionalMessage;
         if (!colorInDanger.equals("")) {

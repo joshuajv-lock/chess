@@ -235,9 +235,7 @@ public class ChessClient implements ServerMessageObserver {
                     }
                 };
                 if (clientInput.equals("leave")) {
-                    LeaveCommand leaveCommand = new LeaveCommand(authToken, gameID);
-                    wsCommunicator.sendLeaveMessage(leaveCommand);
-                    connectedToGame=false;
+                    connectedToGame = leaveHelper(authToken,gameID,wsCommunicator);
                 };
                 if (clientInput.equals("redraw")) {
                     redrawHelper();
@@ -268,6 +266,14 @@ public class ChessClient implements ServerMessageObserver {
 
         };
     }
+
+    public boolean leaveHelper(String authToken, int gameID, WsCommunicator wsCommunicator) throws ResponseException {
+        LeaveCommand leaveCommand = new LeaveCommand(authToken, gameID);
+        wsCommunicator.sendLeaveMessage(leaveCommand);
+        boolean connectedToGame=false;
+        return connectedToGame;
+    };
+
     public void observerHelper(String authToken, int gameID, String color) throws ResponseException {
         currentPerspective = color;
         WsCommunicator wsCommunicator = new WsCommunicator("http://localhost:8080",this);
@@ -286,9 +292,7 @@ public class ChessClient implements ServerMessageObserver {
                 System.out.println("highlight - shows available moves");
             };
             if (clientInput.equals("leave")) {
-                LeaveCommand leaveCommand = new LeaveCommand(authToken, gameID);
-                wsCommunicator.sendLeaveMessage(leaveCommand);
-                connectedToGame=false;
+                connectedToGame = leaveHelper(authToken, gameID, wsCommunicator);
             };
             if (clientInput.equals("redraw")) {
                 redrawHelper();
