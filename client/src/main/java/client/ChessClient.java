@@ -6,8 +6,6 @@ import chess.ChessPosition;
 import client.requests.*;
 import client.results.*;
 import exception.ResponseException;
-import model.AuthData;
-import model.GameData;
 import server.ServerFacade;
 import server.ServerMessageObserver;
 import server.WsCommunicator;
@@ -18,7 +16,6 @@ import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
 import websocket.messages.ServerMessage;
 
-import java.net.http.WebSocket;
 import java.util.*;
 
 public class ChessClient implements ServerMessageObserver {

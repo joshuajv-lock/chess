@@ -8,6 +8,7 @@ import client.results.ListGamesResult;
 import client.results.LoginResult;
 import client.results.RegisterResult;
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 import exception.ResponseException;
 
 import java.net.*;
@@ -121,8 +122,9 @@ public class ServerFacade {
     private <T> T handleResponse(HttpResponse<String> response, Class<T> responseClass) throws ResponseException {
         int status = response.statusCode();
         if (!isSuccessful(status)) {
-
-                throw new ResponseException(status, response.body());
+                var error = new Gson().fromJson(response.body(), JsonObject.class);
+                String message = error.get("message").getAsString();
+                throw new ResponseException(status, message);
             }
 
         if (responseClass != null) {
